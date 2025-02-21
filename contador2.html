@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meta de Vendas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap" rel="stylesheet">
+    <style>
+        #gif-left {
+            position: fixed;
+            bottom: 0;
+            top: 400px;
+            left: 10px;
+            width: 15%;       /* Ajuste a largura conforme necessário */
+            height: 25%;
+            opacity: 1;     /* Opacidade desejada */
+            pointer-events: none; /* Opcional: permite que cliques passem por cima */
+            z-index: 1500;    /* Ajuste conforme a sobreposição com outros elementos */
+        }
+        
+        #gif-left img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Ou 'contain' conforme o efeito desejado */
+        }
+
+        .toggle-loop-btn {
+            position: fixed;
+            top: 70px;
+            left: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            background-color: #6b21a8; /* Roxo - Ativo */
+            color: white;
+            cursor: pointer;
+        }
+        .toggle-loop-btn.off {
+            background-color: red; /* Vermelho - Inativo */
+        }
+        #fullscreen-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, white, #6b21a8); /* Gradiente de branco para roxo */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 1;  /* Permanecerá visível durante o ciclo */
+            visibility: hidden;
+            transition: opacity 1s ease-in-out, transform 1s ease-in-out;
+            z-index: 2000;
+            transform: rotate(0deg);
+        }
+        /* Tamanho fixo e transição para a imagem */
+        #ck-image {
+            width: 689px;
+            height: 428px;
+            object-fit: contain;
+            transition: opacity 0.5s ease;
+            opacity: 1;
+        }
+        /* Transição para o contador, se desejado */
+        #countdown {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 3rem;
+            font-weight: bold;
+            color: white;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            border-radius: 10px;
+            transition: opacity 0.5s ease;
+            opacity: 1;
+        }
+        body, html {
+            height: 100%;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: white;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+        .container {
+            position: relative;
+            width: 500px;
+            height: 500px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .progress-outer {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: conic-gradient(purple 0% 0%, #d1d5db 0% 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background 1s ease-in-out;
+        }
+        .progress-container {
+            position: absolute;
+            width: 460px;
+            height: 460px;
+            border-radius: 50%;
+            background: conic-gradient(red 0% 0%, green 0% 100%);
+        }
+        .progress-circle {
+            position: absolute;
+            width: 440px;
+            height: 440px;
+            border-radius: 50%;
+            background-color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 21rem;
+            font-weight: bold;
+            z-index: 1;
+            color: #6b21a8;
+            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        .logo {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 250px;
+            height: auto;
+            z-index: 1000;
+        }
+        .reset-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            background-color: #d3d0d4;
+            color: white;
+            cursor: pointer;
+        }
+        .ranking-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            background-color: #d3d0d4;
+            color: white;
+            cursor: pointer;
+        }
+        .scroll-text {
+            position: fixed;
+            bottom: 10px;
+            width: 100%;
+            font-size: 2rem;
+            color: black;
+            white-space: nowrap;
+            overflow: hidden;
+            animation: scroll 20s linear infinite;
+            text-align: center;
+        }
+        @keyframes scroll {
+            from { transform: translateX(100%); }
+            to { transform: translateX(-100%); }
+        }
+        .svg-container {
+            position: absolute;
+            width: 700px;
+            height: 800px;
+            z-index: 3;
+        }
+        text {
+            font-size: 22px;
+            fill: #6b21a8;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <img src="img.PNG" alt="Logo" class="logo">
+    <button class="reset-btn" onclick="resetGame()">Resetar</button>
+    <button class="ranking-btn" onclick="openRankingPopup()">📜 Ranking</button>
+    <button class="toggle-loop-btn" onclick="toggleLoop()">⏹️ Parar Animação</button>
+    <div class="scroll-text" id="scrollText"></div>
+    <!-- Adicione esse trecho logo após a tag <body> ou conforme a estrutura da sua página -->
+    
+
+    <div class="container">
+        <div class="progress-outer" id="progressOuter"></div>
+        <div class="progress-container" id="progressContainer"></div>
+        <div class="progress-circle" id="progressCircle">40</div>
+        <svg class="svg-container" viewBox="0 0 500 500">
+            <text x="50%" y="60" text-anchor="middle" font-size="24" font-weight="bold" fill="#6b21a8">
+                META DE VENDAS DO DIA
+            </text>
+        </svg>
+    </div>
+
+    <div id="gif-left">
+        <img src="vivogif.gif" alt="Gif animado">
+    </div>
+
+    <div id="fullscreen-image">
+        <img src="./ck.jpg" alt="Imagem" id="ck-image">
+        <div id="countdown">15</div>
+    </div>
+    
+    <script>
+        // Variáveis existentes do contador
+        let animationActive = true;
+        let animationInterval;
+        let goal = 40;
+        let outerProgress = 0;
+        const circle = document.getElementById('progressCircle');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressOuter = document.getElementById('progressOuter');
+        const scrollText = document.getElementById('scrollText');
+
+        function updateProgress() {
+            let percentage = ((40 - goal) / 40) * 100;
+            let colorStop = 100 - percentage;
+            progressContainer.style.background = `conic-gradient(
+                red ${colorStop}%, 
+                green ${colorStop}% 100%
+            )`;
+        }
+
+        function updateOuterProgress() {
+            outerProgress += (100 / 60);
+            if (outerProgress > 100) {
+                outerProgress = 100;
+            }
+            progressOuter.style.background = `conic-gradient(
+                purple 0% ${outerProgress}%, 
+                #d1d5db ${outerProgress}% 100%
+            )`;
+        }
+        setInterval(updateOuterProgress, 60000);
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === '-' && goal > 0) {
+                goal = Math.max(0, goal - 1);
+            } else if ((event.key === '+' || event.key === '=') && goal < 40) {
+                goal = Math.min(40, goal + 1);
+            }
+            circle.innerText = goal;
+            updateProgress();
+        });
+
+        function resetGame() {
+            goal = 40;
+            outerProgress = 0;
+            progressOuter.style.background = "conic-gradient(purple 0% 0%, #d1d5db 0% 100%)";
+            circle.innerText = goal;
+            updateProgress();
+            scrollText.innerHTML = "";
+        }
+
+        function openRankingPopup() {
+            let first = prompt("Digite o primeiro nome:");
+            let second = prompt("Digite o segundo nome:");
+            let third = prompt("Digite o terceiro nome:");
+            if (first && second && third) {
+                let rankedText = `🥇 ${first}  |  🥈 ${second}  |  🥉 ${third}`;
+                scrollText.innerHTML = rankedText;
+            }
+        }
+        updateProgress();
+
+        // === Parte de Rotação Dinâmica de Imagens ===
+
+        // 1. Definindo as bases possíveis e extensões (independente da extensão)
+        let possibleImageBases = ["ck", "ck2", "ck3"];
+        let possibleExtensions = [".jpg", ".jpeg", ".png"];
+        let availableImages = [];
+        // 2. Função para verificar imagens disponíveis
+        function checkAvailableImages() {
+            availableImages = [];
+            possibleImageBases.forEach(base => {
+                for (let ext of possibleExtensions) {
+                    let path = "./" + base + ext;
+                    let img = new Image();
+                    img.src = path;
+                    img.onload = function() {
+                        // Adiciona somente a primeira imagem encontrada para este base
+                        if (!availableImages.some(src => src.includes(base))) {
+                            availableImages.push(path);
+                        }
+                    }
+                }
+            });
+        }
+        checkAvailableImages();
+
+        // 3. Função para percorrer todas as imagens disponíveis, exibindo cada uma por 15 segundos com transição direta
+        function cycleImages(index) {
+            const fullscreenImage = document.getElementById("fullscreen-image");
+            const ckImage = document.getElementById("ck-image");
+            const countdown = document.getElementById("countdown");
+            
+            if (!animationActive) return;
+            if (availableImages.length === 0) return;
+
+            // Se ainda houver imagens a serem exibidas
+            if (index < availableImages.length) {
+                let timeLeft = 15;
+                // Atualiza o contador e força a opacidade a 1 para ambos os elementos
+                countdown.innerText = timeLeft;
+                countdown.style.opacity = "1";
+                // Atualiza a imagem atual e garante que ela esteja visível
+                ckImage.src = availableImages[index];
+                ckImage.style.opacity = "1";
+                // Garante que o overlay esteja visível (sem ocultar o conteúdo)
+                fullscreenImage.style.visibility = "visible";
+                fullscreenImage.style.opacity = "1";
+                fullscreenImage.style.transform = "rotate(360deg)";
+
+                let timer = setInterval(() => {
+                    timeLeft--;
+                    countdown.innerText = timeLeft;
+                    if (timeLeft <= 0) {
+                        clearInterval(timer);
+                        // Faz o fade-out apenas da imagem e do contador
+                        ckImage.style.opacity = "0";
+                        countdown.style.opacity = "0";
+                        setTimeout(() => {
+                            // Chama o próximo ciclo sem retornar ao contador entre as imagens
+                            cycleImages(index + 1);
+                        }, 500); // Tempo de transição
+                    }
+                }, 1000);
+            } else {
+                // Após exibir todas as imagens, oculta o overlay e volta para o contador
+                hideFullscreenImage();
+            }
+        }
+
+        // 4. Função para ocultar o overlay (retornando à interface do contador)
+        function hideFullscreenImage() {
+            const fullscreenImage = document.getElementById("fullscreen-image");
+            fullscreenImage.style.transform = "rotate(0deg)";
+            fullscreenImage.style.opacity = "0";
+            setTimeout(() => {
+                fullscreenImage.style.visibility = "hidden";
+            }, 1000);
+        }
+
+        // 5. Função para alternar o loop (mantida inalterada)
+        function toggleLoop() {
+            const btn = document.querySelector(".toggle-loop-btn");
+            animationActive = !animationActive;
+            if (animationActive) {
+                btn.classList.remove("off");
+                btn.innerText = "⏹️ Parar Animação";
+                startAnimation();
+            } else {
+                btn.classList.add("off");
+                btn.innerText = "▶️ Iniciar Animação";
+                clearInterval(animationInterval);
+            }
+        }
+
+        // 6. Inicia a animação: a cada 15 minutos (900000ms), inicia o ciclo completo das imagens
+        function startAnimation() {
+            cycleImages(0); // Inicia imediatamente o ciclo de imagens
+            animationInterval = setInterval(() => {
+                cycleImages(0);
+            }, 900000);
+        }
+        startAnimation();
+
+        // === Fim da Parte de Rotação Dinâmica de Imagens ===
+    </script>
+</body>
+</html>
